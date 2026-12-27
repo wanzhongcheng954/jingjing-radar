@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>鲸鲸羊毛雷达 · Whale Freebie Radar</title>
+<meta name="description" content="鲸鲸羊毛雷达：每天巡检免费服务器、AI额度、免费游戏与生活优惠，只推真正值得领的羊毛。">
+<style>
+:root{
+  --bg:#04120c; --bg2:#071c12; --card:rgba(16,42,30,.62); --card2:rgba(22,56,40,.55);
+  --line:rgba(74,222,160,.18); --line2:rgba(74,222,160,.34);
+  --green:#2ee59d; --green2:#7dffc8; --mint:#b9ffe0;
+  --text:#eafff4; --muted:#93b8a6; --dim:#5f8272;
+  --amber:#ffc857; --red:#ff6b6b; --blue:#5ec8ff; --violet:#b79cff;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(46,229,157,.16),transparent 60%),
+    radial-gradient(700px 500px at -10% 30%,rgba(94,200,255,.08),transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(74,222,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,160,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 70%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 70%);
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px;position:relative}
+
+/* ---------- header ---------- */
+header{padding:34px 0 8px;display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(46,229,157,.28),rgba(46,229,157,.06));
+  border:1px solid var(--line2);box-shadow:0 0 24px rgba(46,229,157,.25)}
+.logo svg{width:34px;height:34px}
+.brand h1{font-size:26px;letter-spacing:.5px;line-height:1.15}
+.brand h1 .g{color:var(--green)}
+.brand p{font-size:12px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;margin-top:3px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mint);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:26px;align-items:center;padding:26px 0 10px}
+.hero h2{font-size:clamp(30px,5.4vw,50px);line-height:1.18;font-weight:800}
+.hero h2 .g{background:linear-gradient(90deg,var(--green),var(--green2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{color:var(--muted);font-size:16px;line-height:1.75;margin-top:16px;max-width:540px}
+.stats{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;backdrop-filter:blur(8px)}
+.stat b{font-size:24px;color:var(--green2);display:block;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* radar */
+.radar-box{display:grid;place-items:center}
+.radar{position:relative;width:min(320px,78vw);aspect-ratio:1;border-radius:50%;
+  border:1px solid var(--line2);
+  background:radial-gradient(circle,rgba(46,229,157,.10),rgba(4,18,12,.2) 70%);
+  box-shadow:0 0 60px rgba(46,229,157,.14),inset 0 0 60px rgba(46,229,157,.08);overflow:hidden}
+.radar .ring{position:absolute;border:1px solid rgba(74,222,160,.22);border-radius:50%;inset:16%}
+.radar .ring.r2{inset:32%}.radar .ring.r3{inset:47%}
+.radar .cross-h,.radar .cross-v{position:absolute;background:rgba(74,222,160,.16)}
+.radar .cross-h{left:0;right:0;top:50%;height:1px}
+.radar .cross-v{top:0;bottom:0;left:50%;width:1px}
+.sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(46,229,157,.55),rgba(46,229,157,.12) 60deg,transparent 90deg);
+  animation:spin 4.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--green2);
+  box-shadow:0 0 12px var(--green);animation:blip 4.5s infinite}
+.blip.b1{left:68%;top:26%}.blip.b2{left:30%;top:60%;animation-delay:1.4s}
+.blip.b3{left:56%;top:74%;animation-delay:2.6s;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.blip.b4{left:22%;top:32%;animation-delay:.7s}
+@keyframes blip{0%,12%{opacity:1;transform:scale(1.25)}45%,100%{opacity:.25;transform:scale(.8)}}
+.radar .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.radar .core svg{width:52px;height:52px;filter:drop-shadow(0 0 10px rgba(46,229,157,.5))}
+.radar-cap{text-align:center;color:var(--dim);font-size:12px;margin-top:14px;letter-spacing:1px}
+
+/* ---------- countdown banner ---------- */
+.banner{margin:26px 0 6px;border:1px solid rgba(255,200,87,.4);border-radius:var(--radius);
+  background:linear-gradient(90deg,rgba(255,200,87,.13),rgba(255,107,107,.08));
+  padding:18px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;backdrop-filter:blur(8px)}
+.banner .tag{background:var(--amber);color:#231a02;font-weight:700;font-size:12px;border-radius:8px;padding:4px 10px;letter-spacing:1px}
+.banner .txt{flex:1;min-width:220px}
+.banner .txt b{font-size:17px}
+.banner .txt p{color:var(--muted);font-size:13px;margin-top:3px}
+.count{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.count .cell{background:rgba(0,0,0,.35);border:1px solid rgba(255,200,87,.35);border-radius:10px;
+  min-width:54px;text-align:center;padding:7px 0 5px}
+.count .cell b{font-size:24px;color:var(--amber);display:block;line-height:1.05}
+.count .cell span{font-size:10px;color:var(--muted)}
+.count .colon{color:var(--amber);font-size:20px;font-weight:700}
+.btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 20px;
+  background:linear-gradient(135deg,var(--green),#17b978);color:#03240f;transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(46,229,157,.35)}
+.btn.ghost{background:transparent;color:var(--green2);border:1px solid var(--line2)}
+.btn.ghost:hover{box-shadow:0 8px 22px rgba(46,229,157,.15)}
+
+/* ---------- filters ---------- */
+.toolbar{position:sticky;top:0;z-index:20;padding:16px 0 12px;margin-top:14px;
+  background:linear-gradient(180deg,rgba(5,20,13,.96),rgba(5,20,13,.88) 78%,transparent);backdrop-filter:blur(10px)}
+.filters{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit}
+.chip:hover{color:var(--text);border-color:var(--line2)}
+.chip.on{background:linear-gradient(135deg,var(--green),#17b978);color:#03240f;font-weight:700;border-color:transparent}
+.search{margin-top:11px;display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:13px;padding:0 16px}
+.search svg{width:17px;height:17px;flex:none;opacity:.6}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;padding:13px 0;font-family:inherit}
+.search input::placeholder{color:var(--dim)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:11px;
+  backdrop-filter:blur(8px);transition:.18s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(125,255,200,.55),transparent)}
+.card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.card.hot{border-color:rgba(255,200,87,.5)}
+.card-top{display:flex;gap:13px;align-items:flex-start}
+.tile{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:19px;font-weight:800;color:#03240f}
+.card h3{font-size:17px;line-height:1.35}
+.value{color:var(--green2);font-weight:800;font-size:15px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;border-radius:7px;padding:3px 9px;border:1px solid var(--line);color:var(--muted)}
+.badge.free{color:var(--green2);border-color:rgba(46,229,157,.45);background:rgba(46,229,157,.09)}
+.badge.warn{color:var(--amber);border-color:rgba(255,200,87,.45);background:rgba(255,200,87,.08)}
+.badge.cardneed{color:var(--red);border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.08)}
+.badge.unv{color:var(--violet);border-color:rgba(183,156,255,.45);background:rgba(183,156,255,.08)}
+.desc{color:var(--muted);font-size:14px;line-height:1.7;flex:1}
+.pit{font-size:13px;color:#e8cf9a;background:rgba(255,200,87,.07);border:1px dashed rgba(255,200,87,.3);
+  border-radius:10px;padding:9px 12px;line-height:1.6}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--dim)}
+.meta .dl{color:var(--amber);font-weight:600}
+.card .btn{text-align:center;padding:12px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 20px;
+  border:1px dashed var(--line);border-radius:var(--radius);line-height:1.9}
+.empty b{color:var(--green2);font-size:17px}
+
+/* ---------- how / footer ---------- */
+.how{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.how .h{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.how .h b{font-size:15px;display:block;margin-bottom:8px}
+.how .h b i{color:var(--green);font-style:normal;margin-right:7px}
+.how .h p{color:var(--muted);font-size:13.5px;line-height:1.75}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:24px;text-align:center;color:var(--dim);font-size:13px;line-height:2}
+footer .tok{color:var(--green2);font-weight:800;letter-spacing:1px;font-size:15px}
+
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:16px}
+  .radar-box{order:-1}
+  .radar{width:min(240px,66vw)}
+  .brand h1{font-size:22px}
+  .live{display:none}
+  .grid{grid-template-columns:1fr}
+  .banner{padding:16px}
+  .count .cell{min-width:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none"><path d="M6 38c6-13 18-20 30-18 8 1.4 13 6 16 12l6-5c.6 7-1 13-5 18-6 8-17 12-27 10C15 53 7 47 6 38Z" fill="#2ee59d"/><circle cx="24" cy="34" r="3" fill="#04120c"/><path d="M14 44c6 4 14 5 21 2" stroke="#04120c" stroke-width="2.6" stroke-linecap="round"/><path d="M38 14c1-4 5-7 9-7-1 4-4 7-9 7Z" fill="#7dffc8"/></svg>
+    </div>
+    <div class="brand">
+      <h1>鲸鲸<span class="g">羊毛雷达</span></h1>
+      <p>Whale Freebie Radar</p>
+    </div>
+    <div class="live"><i></i>每日 08:00 / 20:00 巡检中</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>只推真正值得领的<br><span class="g">免费羊毛</span></h2>
+      <p class="sub">每天两轮巡检免费服务器、AI 额度、免费游戏、软件限免和生活优惠。真正免费优先、免绑卡排前、小额额度直接过滤，未核实的单独标注，绝不编数据。</p>
+      <div class="stats">
+        <div class="stat"><b id="statNew">10</b><span>今日新增</span></div>
+        <div class="stat"><b>2</b><span>今晚截止</span></div>
+        <div class="stat"><b>6</b><span>免绑卡可领</span></div>
+      </div>
+    </div>
+    <div class="radar-box">
+      <div>
+        <div class="radar" aria-hidden="true">
+          <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="cross-h"></div><div class="cross-v"></div>
+          <div class="sweep"></div>
+          <span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="blip b4"></span>
+          <div class="core">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M6 38c6-13 18-20 30-18 8 1.4 13 6 16 12l6-5c.6 7-1 13-5 18-6 8-17 12-27 10C15 53 7 47 6 38Z" fill="#2ee59d"/><circle cx="24" cy="34" r="3" fill="#04120c"/><path d="M14 44c6 4 14 5 21 2" stroke="#04120c" stroke-width="2.6" stroke-linecap="round"/><path d="M38 14c1-4 5-7 9-7-1 4-4 7-9 7Z" fill="#7dffc8"/></svg>
+          </div>
+        </div>
+        <p class="radar-cap">鲸鲸正在扫描全网福利信号…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="banner" id="banner">
+    <span class="tag">今晚截止</span>
+    <div class="txt">
+      <b>Epic《UNBEATABLE》限时免费</b>
+      <p>原价约 ¥98，Epic Windows 版 0 元永久入库，今晚零点换款。</p>
+    </div>
+    <div class="count" aria-label="截止倒计时">
+      <div class="cell"><b id="cdH">--</b><span>小时</span></div><span class="colon">:</span>
+      <div class="cell"><b id="cdM">--</b><span>分钟</span></div><span class="colon">:</span>
+      <div class="cell"><b id="cdS">--</b><span>秒</span></div>
+    </div>
+    <a class="btn" href="https://store.epicgames.com/p/unbeatable-e0ea49" target="_blank" rel="noopener">去 Epic 领取</a>
+  </section>
+
+  <div class="toolbar">
+    <nav class="filters" id="filters" aria-label="分类筛选"></nav>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b9ffe0" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.2-5.2"/></svg>
+      <input id="q" type="search" placeholder="搜羊毛：服务器 / 额度 / 游戏 / 话费…" aria-label="搜索福利">
+    </label>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="how">
+    <div class="h"><b><i>01</i>怎么巡检</b><p>每天北京时间 08:00 与 20:00 扫一轮时效源：LINUX DO 福利版、Epic 免费游戏、线报酷；Free for Dev 静态清单每月核一遍。每天最多推荐 5 条，没有好羊毛就不打扰。</p></div>
+    <div class="h"><b><i>02</i>怎么筛选</b><p>大陆能领优先，海外活动单独标注；免绑卡排前，绑卡的进绑卡区并写清自动扣费风险；百万级小额 token 直接过滤。严格区分永久免费、限时免费、免费试用、免费额度和付费优惠。</p></div>
+    <div class="h"><b><i>03</i>防扣费</b><p>试用会员登记自动续费日，提前 24 小时亮红提醒取消。赠金类活动标注有效期，过期前记得删机停服，别让免费变扣费。</p></div>
+  </section>
+
+  <footer>
+    <div class="tok">token token! 鲸鲸!</div>
+    <p>数据更新于 2026-12-27 巡检 · 未核实条目已标注 · 领取条件与价格以官方页面为准</p>
+    <p>鲸鲸羊毛雷达 Whale Freebie Radar · 只推值得领的</p>
+  </footer>
+</div>
+
+<script>
+var DEALS=[
+ {name:"Epic《UNBEATABLE》限免",value:"原价约 ¥98 · 0 元入库",cat:"game",catLabel:"免费游戏",type:"限时免费",card:false,verified:true,hot:true,
+  desc:"Epic 圣诞每日限免，Windows 电脑版 0 元结算、永久入库。圣诞期间每天一款、每款只领 24 小时，先囤进库再说。",
+  pit:"今晚 2026-12-28 00:00 北京时间截止，零点换下一款。",deadline:"今晚 24:00 截止",color:"#ffc857",mark:"E",
+  url:"https://store.epicgames.com/p/unbeatable-e0ea49"},
+ {name:"OpenHands × micro1 $100 额度",value:"$100 AI 编程额度",cat:"ai",catLabel:"AI会员与API",type:"免费额度",card:false,verified:true,
+  desc:"填邮箱 + GitHub 用户名 + 使用计划申请审核，通过后用同一 GitHub 登录使用，不绑卡。论坛有个案 1–2 天到账。",
+  pit:"交换条件是数据：交互数据会分享给 micro1 训练模型，敏感代码和密钥别喂。",deadline:"截止未公布",color:"#5ec8ff",mark:"O",
+  url:"https://www.openhands.dev/freetokens"},
+ {name:"Hoody 免费服务器",value:"永久免费 · 免绑卡",cat:"supply",catLabel:"小老弟补给",type:"永久免费",card:false,verified:true,
+  desc:"最多 3 台 Linux 机器共享 2 核 / 3GB / 20GB、10Mbps，always-on 不休眠。邮箱验证即可，官网明示 $0 无需绑卡。",
+  pit:"资源是 3 台共享不是每台一份，适合轻量常驻服务；满员可能排队。",deadline:"长期有效",color:"#2ee59d",mark:"H",
+  url:"https://hoody.com/pricing/"},
+ {name:"Vultr 新客赠金",value:"最高 $300 赠金",cat:"card",catLabel:"绑卡区",type:"免费额度",card:true,verified:true,
+  desc:"新客赠金 $200 / $250 / $300 档，约 30 天有效。适合短期开多台或大规格机器集中测试，备选 Linode $100 / 60 天。",
+  pit:"需绑信用卡或 PayPal 激活；过期后机器继续扣卡，必须提前删机。别选错首充匹配档。",deadline:"约 30 天有效",color:"#ff6b6b",mark:"V",
+  url:"https://www.vultr.com/coupons/"},
+ {name:"Cloudflare 免费全家桶",value:"Workers 10 万请求/天",cat:"supply",catLabel:"小老弟补给",type:"永久免费",card:false,verified:true,
+  desc:"Workers、Pages、D1 / KV 数据库、Tunnel 内网穿透全免费。给现有服务器补公网入口、webhook 和状态页正好。",
+  pit:"Workers 单请求 CPU 约 10ms，不是长驻 VPS，替代不了主机。",deadline:"长期有效",color:"#ffb35c",mark:"C",
+  url:"https://developers.cloudflare.com/workers/"},
+ {name:"Neon 免费 Postgres",value:"每项目 1GB · 免绑卡",cat:"supply",catLabel:"小老弟补给",type:"永久免费",card:false,verified:true,
+  desc:"最多 100 个项目，每项目 1GB 存储 / 100 CU-hours 每月，官网明示免绑卡。适合多智能体共享数据库。",
+  pit:"空闲 5 分钟休眠，首查有唤醒延迟；额度用完当月暂停。",deadline:"长期有效",color:"#7dffc8",mark:"N",
+  url:"https://neon.com/pricing"},
+ {name:"联通话费券 200-50",value:"充 200 实付 150",cat:"life",catLabel:"生活优惠",type:"付费优惠",card:false,verified:false,
+  desc:"联通 App「送话费」整点抢券，线报称 12-28 10:00 有场次，券 12-31 截止。需预付大额话费，非免费。",
+  pit:"未核实：是否联通号、所在地区是否在范围、明天场次均以 App 页面为准。",deadline:"12-28 10:00 蹲点",color:"#b79cff",mark:"联",
+  url:"https://new.xianbao.fun/weibo/7893627.html"},
+ {name:"京东外卖整点 29-20 券",value:"满 29 减 20",cat:"life",catLabel:"生活优惠",type:"优惠券",card:false,verified:false,
+  desc:"京东外卖 8–22 点整点抢券，今晚还有整点场次。凑满 29 元可用，可能另付配送与包装费。",
+  pit:"未核实：单条线报，所在城市是否可用以京东 App 外卖会场为准。",deadline:"今晚整点场次",color:"#ff8fa3",mark:"京",
+  url:"https://new.xianbao.fun/weibo/7894191.html"},
+ {name:"n8n 自托管社区版",value:"永久免费开源",cat:"soft",catLabel:"软件限免",type:"永久免费",card:false,verified:true,
+  desc:"可视化自动化工作流，社区版自托管永久免费。装到现有免费服务器上跑定时任务、通知和数据同步。",
+  pit:"自托管要自己维护升级；云端版是付费订阅，别选错。",deadline:"长期有效",color:"#5ec8ff",mark:"n8",
+  url:"https://n8n.io/pricing"},
+ {name:"Tailscale 个人版",value:"免费组网",cat:"supply",catLabel:"小老弟补给",type:"永久免费",card:false,verified:true,
+  desc:"个人版免费把多台服务器和电脑组进一个虚拟局域网，机器之间互访不用暴露公网端口。",
+  pit:"免费档设备与用户数有上限，以官网当前额度为准。",deadline:"长期有效",color:"#93b8a6",mark:"T",
+  url:"https://tailscale.com/pricing"}
+];
+var CATS=[
+ {id:"all",label:"全部"},{id:"supply",label:"小老弟补给"},{id:"ai",label:"AI会员与API"},
+ {id:"game",label:"免费游戏"},{id:"soft",label:"软件限免"},{id:"life",label:"生活优惠"},{id:"card",label:"绑卡区"}
+];
+var cur="all",query="";
+var filtersEl=document.getElementById("filters"),grid=document.getElementById("grid");
+
+CATS.forEach(function(c){
+  var b=document.createElement("button");
+  b.className="chip"+(c.id==="all"?" on":"");b.textContent=c.label;b.dataset.id=c.id;
+  b.onclick=function(){cur=c.id;
+    filtersEl.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x.dataset.id===cur)});
+    render();};
+  filtersEl.appendChild(b);
+});
+document.getElementById("q").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();render();});
+
+function esc(s){return s.replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function render(){
+  var list=DEALS.filter(function(d){
+    if(cur!=="all"&&d.cat!==cur)return false;
+    if(query&&(d.name+d.value+d.desc+d.catLabel).toLowerCase().indexOf(query)<0)return false;
+    return true;
+  });
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><b>这片海域暂时没信号</b><br>换个分类或关键词试试，鲸鲸下一轮巡检再扫。token token!</div>';
+    return;
+  }
+  grid.innerHTML=list.map(function(d){
+    return '<article class="card'+(d.hot?" hot":"")+'">'
+      +'<div class="card-top"><div class="tile" style="background:'+d.color+'">'+esc(d.mark)+'</div>'
+      +'<div><h3>'+esc(d.name)+'</h3><div class="value">'+esc(d.value)+'</div></div></div>'
+      +'<div class="badges"><span class="badge free">'+esc(d.type)+'</span>'
+      +'<span class="badge">'+esc(d.catLabel)+'</span>'
+      +(d.card?'<span class="badge cardneed">需绑卡</span>':'<span class="badge free">免绑卡</span>')
+      +(d.verified?'<span class="badge">已核实</span>':'<span class="badge unv">未核实</span>')
+      +'</div>'
+      +'<p class="desc">'+esc(d.desc)+'</p>'
+      +'<div class="pit">注意：'+esc(d.pit)+'</div>'
+      +'<div class="meta"><span class="dl">'+esc(d.deadline)+'</span><span>2026-12-27 巡检</span></div>'
+      +'<a class="btn'+(d.hot?"":" ghost")+'" href="'+d.url+'" target="_blank" rel="noopener">官方入口领取</a>'
+      +'</article>';
+  }).join("");
+}
+render();
+document.getElementById("statNew").textContent=DEALS.length;
+
+/* countdown to 2026-12-28 00:00 Beijing time */
+var target=new Date("2026-12-28T00:00:00+08:00").getTime();
+function pad(n){return(n<10?"0":"")+n}
+function tick(){
+  var diff=target-Date.now();
+  if(diff<=0){
+    document.getElementById("cdH").textContent="00";
+    document.getElementById("cdM").textContent="00";
+    document.getElementById("cdS").textContent="00";
+    var t=document.querySelector(".banner .txt b");
+    if(t)t.textContent="Epic 今日限免已换款，去看看新一款";
+    return;
+  }
+  var s=Math.floor(diff/1000);
+  document.getElementById("cdH").textContent=pad(Math.floor(s/3600));
+  document.getElementById("cdM").textContent=pad(Math.floor(s%3600/60));
+  document.getElementById("cdS").textContent=pad(s%60);
+}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
